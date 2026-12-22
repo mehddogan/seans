@@ -86,6 +86,14 @@ h1{font-weight:300;font-size:40px;margin:26px 0 4px;letter-spacing:.02em}
 .acts .btn{margin:0;padding:11px 20px;font-size:16px}
 .msg{min-height:20px;text-align:center;color:var(--soft);font-size:16px;margin-top:8px}
 .prev{width:100%;display:block;border:1px solid var(--line);margin-top:8px}
+.wh{display:flex;margin:10px 0 4px 34px;text-align:center;font-size:12px;color:var(--soft);letter-spacing:.06em;text-transform:uppercase}
+.wh div{flex:1;line-height:1.25}.wh b{font-size:19px;font-weight:400;color:var(--ink)}.wh small{font-size:12px}.wh .tt b{text-decoration:underline}
+.wk{display:flex}
+.axis{width:34px;flex:none}.axis div{height:46px;font-size:12px;color:var(--soft);text-align:right;padding-right:6px;line-height:1;transform:translateY(-6px)}
+.col{flex:1;position:relative;border-left:1px solid var(--line);background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 46px;min-width:0}
+.sl{position:absolute;left:0;right:0;height:46px}
+.bk{position:absolute;left:1px;right:1px;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.1;text-align:left;padding:2px 3px;border-radius:3px;overflow:hidden;z-index:1}
+.bk.dn{background:var(--soft)}
 </style>
 <div id="app"></div>
 <div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
@@ -118,6 +126,59 @@ function findL(st,id){return st.lessons.filter(function(l){return l.id===id})[0]
 function ring(l,t){var C=578.05,f=t?l/t:0;return '<svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="92"/><circle class="arc" cx="100" cy="100" r="92" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-f*0.94)).toFixed(1)+'"/></svg>'}
 function gen(count,days,time,start){var out=[],d=pd(start),i;for(i=0;i<900&&out.length<count;i++){if(days.indexOf(wd(fd(d)))>-1)out.push({id:uid(),date:fd(d),time:time,st:'p'});d.setDate(d.getDate()+1)}return out}
 
+function DUR(p){return p.dur||60}
+function tmin(t){var a=t.split(':');return (+a[0])*60+(+a[1])}
+function clash(p,date,time,skipId){
+  var d=DUR(p),st0=tmin(time),i,j,l,o;
+  for(i=0;i<p.students.length;i++){for(j=0;j<p.students[i].lessons.length;j++){l=p.students[i].lessons[j];
+    if(l.id===skipId||l.st==='a'||l.date!==date)continue;
+    o=tmin(l.time);if(st0<o+d&&o<st0+d)return{s:p.students[i],l:l}}}
+  return null}
+function firstClash(p,list){for(var i=0;i<list.length;i++){var c=clash(p,list[i].date,list[i].time,list[i].id);if(c)return{date:list[i].date,time:list[i].time,c:c}}return null}
+function clashMsg(x){return 'Çakışma: '+short(x.date)+' '+x.time+' saatinde '+x.c.s.name+' ile dersin var ('+x.c.l.time+').'}
+function durClash(p,nd){var all=[],i,j,a,b;p.students.forEach(function(s){s.lessons.forEach(function(l){if(l.st!=='a')all.push(l)})});
+  for(i=0;i<all.length;i++)for(j=i+1;j<all.length;j++){a=all[i];b=all[j];if(a.date===b.date&&tmin(a.time)<tmin(b.time)+nd&&tmin(b.time)<tmin(a.time)+nd)return a.date+' '+a.time+' / '+b.time}
+  return null}
+function checkNew(){if(!$('sn')||!$('stime')||!$('sc'))return;var cnt=parseInt($('sc').value,10),tm=$('stime').value,sd=$('sd').value;
+  if(!(cnt>0&&cnt<=100)||!ui.pick.length||!tm||!sd){msg('');return}
+  var x=firstClash(prof(),gen(cnt,ui.pick,tm,sd));msg(x?clashMsg(x):'')}
+function mondayOf(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function weekHTML(p){
+  var mon=ui.wk?pd(ui.wk):mondayOf(new Date());ui.wk=fd(mon);
+  var dur=DUR(p),RH=46,mn=480,mx=1320,i;
+  p.students.forEach(function(s){s.lessons.forEach(function(l){var t=tmin(l.time);if(t<mn)mn=t;if(t+dur>mx)mx=t+dur})});
+  var hs=Math.floor(mn/60),he=Math.ceil(mx/60),H=(he-hs)*RH;
+  var sun=new Date(mon);sun.setDate(sun.getDate()+6);
+  var h='<div class="top"><button class="back" data-act="home" aria-label="Geri">‹</button><span class="brand">Takvimim</span><button class="cap" data-act="dur">'+dur+' dk</button></div>';
+  h+='<div class="calhead" style="margin-top:14px"><button data-act="wp" aria-label="Önceki hafta">‹</button><span>'+mon.getDate()+(mon.getMonth()!==sun.getMonth()?' '+MON[mon.getMonth()].slice(0,3):'')+' – '+sun.getDate()+' '+MON[sun.getMonth()]+'</span><button data-act="wn" aria-label="Sonraki hafta">›</button></div>';
+  var tk=fd(new Date()),days=[];
+  h+='<div class="wh">';
+  for(i=0;i<7;i++){var d=new Date(mon);d.setDate(d.getDate()+i);var k=fd(d);days.push(k);var cnt=0;
+    p.students.forEach(function(s){s.lessons.forEach(function(l){if(l.date===k&&l.st!=='a')cnt++})});
+    h+='<div class="'+(k===tk?'tt':'')+'">'+SH[i]+'<br><b>'+d.getDate()+'</b><br><small>'+(cnt||'boş')+'</small></div>'}
+  h+='</div><div class="wk"><div class="axis">';
+  for(i=hs;i<he;i++)h+='<div>'+p2(i)+'</div>';
+  h+='</div>';
+  days.forEach(function(k){
+    h+='<div class="col" style="height:'+H+'px">';
+    for(var j=hs;j<he;j++)h+='<button class="sl" style="top:'+((j-hs)*RH)+'px" data-act="slot" data-id="'+k+'|'+p2(j)+':00" aria-label="Boş saat '+p2(j)+':00"></button>';
+    p.students.forEach(function(s){s.lessons.forEach(function(l){
+      if(l.date!==k||l.st==='a')return;
+      var top=(tmin(l.time)-hs*60)/60*RH,ht=dur/60*RH-2;
+      h+='<button class="bk'+(l.st==='d'?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px" data-act="blk" data-id="'+l.id+'" data-sid="'+s.id+'">'+esc(s.name.split(' ')[0])+'<br>'+l.time+'</button>'})});
+    h+='</div>'});
+  h+='</div><div class="legend"><span><i class="b"></i>dolu</span><span>boş saate dokun, ders ekle</span></div>';
+  return h}
+function slotSheet(date,time){
+  var p=prof();
+  if(!p.students.length){sheet('<h3>Ders ekle</h3><div class="msg">Önce bir öğrenci ekle.</div><div class="acts"><button class="btn" data-act="close">Kapat</button></div>');return}
+  var rows='';p.students.forEach(function(s){rows+='<button class="row" data-act="slotstu" data-id="'+s.id+'"><span class="n">'+esc(s.name)+'</span><span class="k">+</span></button>'});
+  sheet('<h3>Ders ekle</h3><div class="acts" style="margin-top:0"><input id="sld" type="date" value="'+date+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"><input id="slt" type="time" value="'+time+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"></div><div class="f"><span>Öğrenciyi seç</span></div><div class="list" style="margin-top:6px">'+rows+'</div><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Kapat</button></div>')}
+function durSheet(){
+  var p=prof(),h='<h3>Ders süresi</h3><div class="opts acts">';
+  [30,45,60,90,120].forEach(function(m){h+='<button class="btn'+(DUR(p)===m?' fill':'')+'" data-act="setdur" data-id="'+m+'">'+m+' dk</button>'});
+  sheet(h+'</div><div class="msg" id="msg">Çakışma kontrolü bu süreye göre yapılır.</div><div class="acts"><button class="btn" data-act="close">Kapat</button></div>')}
+
 /* ekranlar */
 function render(){
   var a=$('app'),h='',p=prof(),st=stu();
@@ -127,11 +188,13 @@ function render(){
     if(S.profiles.length){h+='<div class="list">';S.profiles.forEach(function(q){h+='<button class="row" data-act="prof" data-id="'+q.id+'"><span><div class="n">'+esc(q.name)+'</div><div class="s">'+q.students.length+' öğrenci</div></span><span class="k">›</span></button>'});h+='</div>'}
     h+='<button class="btn'+(S.profiles.length?'':' fill')+'" data-act="newprof">Profil oluştur</button>';
     h+='<div class="credit">Mehdi Doğan tarafından geliştirildi</div>';
+  }else if(ui.view==='week'){
+    h=weekHTML(p);
   }else if(ui.view==='home'||!st){
     h='<div class="top"><button class="back" data-act="profs" aria-label="Profiller">‹</button><span class="brand">ZenSeans</span><span style="width:40px"></span></div>';
     h+='<h1>'+esc(p.name)+'</h1><div class="sub">'+p.students.length+' öğrenci</div><div class="list">';
     p.students.forEach(function(s){var n=nextL(s);h+='<button class="row" data-act="stu" data-id="'+s.id+'"><span><div class="n">'+esc(s.name)+'</div><div class="s">'+(n?'sıradaki: '+short(n.date)+' '+n.time:'tüm dersler tamam')+'</div></span><span class="k">'+left(s)+'<span class="s" style="display:inline"> / '+s.lessons.length+'</span></span></button>'});
-    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button>';
+    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button>';
     h+='<div class="credit">Mehdi Doğan tarafından geliştirildi</div>';
   }else{
     var l=left(st),t=st.lessons.length;
@@ -160,13 +223,13 @@ function render(){
 /* sheet */
 function sheet(h){$('panel').innerHTML=h;$('sheet').classList.add('on')}
 function close(){$('sheet').classList.remove('on');$('panel').innerHTML=''}
-function msg(t){var e=$('msg');if(e)e.textContent=t}
+function msg(t){var e=$('msg');if(e){e.textContent=t;e.style.color=/^Çakışma/.test(t)?'var(--ink)':''}}
 function chips(sel){var h='<div class="chips" id="chips">';SH.forEach(function(x,i){h+='<button data-act="chip" data-id="'+i+'" class="'+(sel.indexOf(i)>-1?'on':'')+'">'+x.slice(0,2)+'</button>'});return h+'</div>'}
 function newProf(){sheet('<h3>Profil oluştur</h3><label class="f"><span>Adın</span><input id="pn" placeholder="Hoca adı" autocomplete="off"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="saveprof">Oluştur</button></div>')}
 function newStu(){ui.pick=[];sheet('<h3>Öğrenci ekle</h3><label class="f"><span>Öğrenci adı</span><input id="sn" placeholder="Ad Soyad" autocomplete="off"></label><label class="f"><span>Ders sayısı</span><input id="sc" type="number" inputmode="numeric" min="1" max="100" value="12"></label><div class="f"><span>Haftalık günler</span>'+chips([])+'</div><label class="f"><span>Saat</span><input id="stime" type="time" value="19:00"></label><label class="f"><span>Başlangıç tarihi</span><input id="sd" type="date" value="'+fd(new Date())+'"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="savestu">Takvime diz</button></div>')}
 function lessonSheet(id){
   var st=stu(),l=findL(st,id);if(!l)return;ui.lid=id;
-  sheet('<h3>'+label(l.date)+' · '+l.time+'</h3><div class="acts"><button class="btn fill" data-act="mark" data-id="d">Geldi</button><button class="btn" data-act="mark" data-id="a">Gelmedi</button>'+(l.st!=='p'?'<button class="btn" data-act="mark" data-id="p">Planlıya al</button>':'')+'</div><div class="f"><span>Başka güne / saate kaydır</span></div><div class="acts" style="margin-top:6px"><input id="md" type="date" value="'+l.date+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"><input id="mt" type="time" value="'+l.time+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"></div><div class="acts"><button class="btn fill" data-act="move">Kaydır</button><button class="btn" data-act="dell">Dersi sil</button><button class="btn" data-act="close">Kapat</button></div>');
+  sheet('<h3>'+esc(st.name)+'<br>'+label(l.date)+' · '+l.time+'</h3><div class="acts"><button class="btn fill" data-act="mark" data-id="d">Geldi</button><button class="btn" data-act="mark" data-id="a">Gelmedi</button>'+(l.st!=='p'?'<button class="btn" data-act="mark" data-id="p">Planlıya al</button>':'')+'</div><div class="f"><span>Başka güne / saate kaydır</span></div><div class="acts" style="margin-top:6px"><input id="md" type="date" value="'+l.date+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"><input id="mt" type="time" value="'+l.time+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"></div><div class="msg" id="msg"></div><div class="acts"><button class="btn fill" data-act="move">Kaydır</button><button class="btn" data-act="dell">Dersi sil</button><button class="btn" data-act="close">Kapat</button></div>');
 }
 function addLesson(date){sheet('<h3>Ders ekle</h3><label class="f"><span>Tarih</span><input id="ad" type="date" value="'+(date||fd(new Date()))+'"></label><label class="f"><span>Saat</span><input id="at" type="time" value="19:00"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="savel">Ekle</button></div>')}
 function editStu(){var st=stu();sheet('<h3>Öğrenci</h3><label class="f"><span>Ad</span><input id="en" value="'+esc(st.name)+'" autocomplete="off"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn fill" data-act="saveen">Kaydet</button><button class="btn" data-act="delstu">Öğrenciyi sil</button><button class="btn" data-act="close">Kapat</button></div>')}
@@ -238,14 +301,15 @@ document.addEventListener('click',function(e){
   if(a==='newprof'){newProf();return}
   if(a==='saveprof'){var n=$('pn').value.trim();if(!n){msg('Bir ad yaz');return}var q={id:uid(),name:n,students:[]};S.profiles.push(q);S.active=q.id;ui.view='home';save();close();render();return}
   if(a==='newstu'){newStu();return}
-  if(a==='chip'){var i=+id,k=ui.pick.indexOf(i);if(k>-1)ui.pick.splice(k,1);else ui.pick.push(i);el.classList.toggle('on');return}
+  if(a==='chip'){var i=+id,k=ui.pick.indexOf(i);if(k>-1)ui.pick.splice(k,1);else ui.pick.push(i);el.classList.toggle('on');checkNew();return}
   if(a==='savestu'){
     var nm=$('sn').value.trim(),cnt=parseInt($('sc').value,10),tm=$('stime').value,sd=$('sd').value;
     if(!nm){msg('Öğrenci adını yaz');return}
     if(!(cnt>0&&cnt<=100)){msg('Ders sayısı 1 ile 100 arasında olsun');return}
     if(!ui.pick.length){msg('En az bir gün seç');return}
     if(!tm||!sd){msg('Saat ve tarihi seç');return}
-    var s={id:uid(),name:nm,lessons:gen(cnt,ui.pick,tm,sd)};p.students.push(s);ui.sid=s.id;ui.view='student';ui.my=null;save();close();render();return}
+    var ls0=gen(cnt,ui.pick,tm,sd),cx=firstClash(p,ls0);if(cx){msg(clashMsg(cx));return}
+    var s={id:uid(),name:nm,lessons:ls0};p.students.push(s);ui.sid=s.id;ui.view='student';ui.my=null;save();close();render();return}
   if(a==='stu'){ui.sid=id;ui.view='student';ui.my=null;render();window.scrollTo(0,0);return}
   if(a==='home'){ui.view='home';render();return}
   if(a==='pm'){ui.my.m--;if(ui.my.m<0){ui.my.m=11;ui.my.y--}render();return}
@@ -253,18 +317,26 @@ document.addEventListener('click',function(e){
   if(a==='lesson'){lessonSheet(id);return}
   if(a==='calday'){addLesson(id);return}
   if(a==='addl'){addLesson();return}
-  if(a==='savel'){var d=$('ad').value,t=$('at').value;if(!d||!t){msg('Tarih ve saati seç');return}st.lessons.push({id:uid(),date:d,time:t,st:'p'});sortL(st);save();close();render();return}
+  if(a==='savel'){var d=$('ad').value,t=$('at').value;if(!d||!t){msg('Tarih ve saati seç');return}var cs=clash(p,d,t,null);if(cs){msg(clashMsg({date:d,time:t,c:cs}));return}st.lessons.push({id:uid(),date:d,time:t,st:'p'});sortL(st);save();close();render();return}
   if(a==='mark'){var l=findL(st,ui.lid);if(l){l.st=id;save()}close();render();return}
-  if(a==='move'){var l2=findL(st,ui.lid),nd=$('md').value,nt=$('mt').value;if(l2&&nd&&nt){l2.date=nd;l2.time=nt;l2.st='p';sortL(st);save()}close();render();return}
+  if(a==='move'){var l2=findL(st,ui.lid),nd=$('md').value,nt=$('mt').value;if(l2&&nd&&nt){var cm=clash(p,nd,nt,l2.id);if(cm){msg(clashMsg({date:nd,time:nt,c:cm}));return}l2.date=nd;l2.time=nt;l2.st='p';sortL(st);save()}close();render();return}
   if(a==='dell'){st.lessons=st.lessons.filter(function(x){return x.id!==ui.lid});save();close();render();return}
   if(a==='editstu'){editStu();return}
   if(a==='saveen'){var en=$('en').value.trim();if(!en){msg('Bir ad yaz');return}st.name=en;save();close();render();return}
   if(a==='delstu'){sheet('<h3>Silinsin mi?</h3><div class="msg">'+esc(st.name)+' ve tüm ders planı silinecek. Geri alınamaz.</div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="delstu2">Evet, sil</button></div>');return}
   if(a==='delstu2'){p.students=p.students.filter(function(x){return x.id!==ui.sid});ui.view='home';ui.sid=null;save();close();render();return}
+  if(a==='week'){ui.view='week';ui.wk=null;render();return}
+  if(a==='wp'||a==='wn'){var w=pd(ui.wk);w.setDate(w.getDate()+(a==='wn'?7:-7));ui.wk=fd(w);render();return}
+  if(a==='slot'){var sp=id.split('|');slotSheet(sp[0],sp[1]);return}
+  if(a==='blk'){ui.sid=el.getAttribute('data-sid');lessonSheet(id);return}
+  if(a==='slotstu'){var d3=$('sld').value,t3=$('slt').value;if(!d3||!t3){msg('Tarih ve saati seç');return}var c3=clash(p,d3,t3,null);if(c3){msg(clashMsg({date:d3,time:t3,c:c3}));return}var s3=p.students.filter(function(x){return x.id===id})[0];s3.lessons.push({id:uid(),date:d3,time:t3,st:'p'});sortL(s3);save();close();render();return}
+  if(a==='dur'){durSheet();return}
+  if(a==='setdur'){var nd2=+id,bad=durClash(p,nd2);if(bad){msg('Çakışma: bu süreyle '+bad+' dersleri çakışır.');return}p.dur=nd2;save();close();render();return}
   if(a==='share'){shareSheet();return}
   if(a==='doshare'){doShare();return}
 });
 
+$('panel').addEventListener('input',checkNew);$('panel').addEventListener('change',checkNew);
 load();
 if(S.active&&prof()){ui.view='home'}
 render();
