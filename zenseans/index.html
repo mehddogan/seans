@@ -83,6 +83,14 @@ h1{font-weight:300;font-size:40px;margin:26px 0 4px;letter-spacing:.02em}
 .ls .m.a{box-shadow:inset 0 0 0 1px var(--soft);color:var(--soft);font-size:14px;line-height:20px;text-align:center}
 .ls.dn .t,.ls.dn .h{color:var(--soft)}
 .ls.sel{background:rgba(17,17,17,.06)}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.md{aspect-ratio:1/1.2;border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:5px 0 0;font-size:17px;position:relative}
+.md.t{box-shadow:inset 0 0 0 1px var(--ink)}
+.md.e{border-color:transparent}
+.dots{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:5px;padding:0 3px}
+.dots i{width:7px;height:7px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--ink)}
+.dots i.d{background:var(--ink)}
+.dots i.a{box-shadow:inset 0 0 0 1px var(--soft)}
 .selbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:5}
 .selbar .btn{margin:0;padding:10px 18px;font-size:15px}
 .ls .m.p{box-shadow:inset 0 0 0 1px var(--ink)}
@@ -183,8 +191,26 @@ function weekHTML(p){
       var top=(tmin(l.time)-hs*60)/60*RH,ht=dur/60*RH-2;
       h+='<button class="bk'+(l.st==='d'?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px" data-act="blk" data-id="'+l.id+'" data-sid="'+s.id+'">'+esc(s.name.split(' ')[0])+'<br>'+l.time+'</button>'})});
     h+='</div>'});
-  h+='</div><div class="legend"><span><i class="b"></i>dolu</span><span>boş saate dokun, ders ekle</span></div><button class="link" data-act="xl">Excel\'e aktar</button>';
+  h+='</div><div class="legend"><span><i class="b"></i>dolu</span><span>boş saate dokun, ders ekle</span></div><button class="link" data-act="month">Aylık takvim</button><button class="link" data-act="xl">Excel\'e aktar</button>';
   return h}
+
+function monthHTML(p){
+  var n=new Date();if(!ui.mm)ui.mm={y:n.getFullYear(),m:n.getMonth()};var y=ui.mm.y,m=ui.mm.m,i,tk=fd(n);
+  var h='<div class="top"><button class="back" data-act="home" aria-label="Geri">‹</button><span class="brand">Aylık takvim</span><span style="width:40px"></span></div>';
+  h+='<div class="calhead" style="margin-top:14px"><button data-act="mmp" aria-label="Önceki ay">‹</button><span>'+MON[m]+' '+y+'</span><button data-act="mmn" aria-label="Sonraki ay">›</button></div><div class="mg" style="margin-top:12px">';
+  SH.forEach(function(t){h+='<div class="dow">'+t+'</div>'});
+  var first=(new Date(y,m,1).getDay()+6)%7,dim=new Date(y,m+1,0).getDate(),total=0;
+  for(i=0;i<first;i++)h+='<div class="md e"></div>';
+  for(i=1;i<=dim;i++){var k=y+'-'+p2(m+1)+'-'+p2(i),ls=[];
+    p.students.forEach(function(s){s.lessons.forEach(function(l){if(l.date===k)ls.push(l)})});total+=ls.length;
+    var dots='';ls.slice(0,6).forEach(function(l){dots+='<i class="'+l.st+'"></i>'});
+    h+='<button class="md'+(k===tk?' t':'')+'" data-act="mday" data-id="'+k+'"><span>'+i+'</span>'+(ls.length?'<span class="dots">'+dots+'</span>':'')+'</button>'}
+  h+='</div><div class="legend"><span><i class="b"></i>geldi</span><span><i class="a"></i>planlı</span><span>güne dokun</span></div><div class="msg" style="margin-top:14px">Bu ay '+total+' ders</div><button class="link" data-act="week">Haftalık takvim</button>';
+  return h}
+function daySheet(k){var p=prof(),ls=[];p.students.forEach(function(s){s.lessons.forEach(function(l){if(l.date===k)ls.push({s:s,l:l})})});
+  ls.sort(function(a,b){return a.l.time<b.l.time?-1:a.l.time>b.l.time?1:0});var rows='',DN={p:'planlı',d:'geldi',a:'gelmedi'};
+  ls.forEach(function(r){rows+='<button class="row" data-act="dayl" data-id="'+r.l.id+'" data-sid="'+r.s.id+'"><span><div class="n">'+r.l.time+'  '+esc(r.s.name)+'</div><div class="s">'+DN[r.l.st]+'</div></span><span class="k">›</span></button>'});
+  sheet('<h3>'+label(k)+'</h3>'+(rows?'<div class="list" style="margin-top:6px">'+rows+'</div>':'<div class="msg">Bu gün ders yok.</div>')+'<div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Kapat</button><button class="btn fill" data-act="dayadd" data-id="'+k+'">Ders ekle</button></div>')}
 function slotSheet(date,time){
   var p=prof();
   if(isO(p)&&p.students.length){ui.sid=p.students[0].id;addLesson(date,time);return}
@@ -213,11 +239,13 @@ function render(){
     h+='<div class="credit">Mehdi Doğan tarafından geliştirildi</div>';
   }else if(ui.view==='week'){
     h=weekHTML(p);
+  }else if(ui.view==='month'){
+    h=monthHTML(p);
   }else if(ui.view==='home'||!st){
     h='<div class="top"><button class="back" data-act="profs" aria-label="Profiller">‹</button><span class="brand">ZenSeans</span><button class="cap" data-act="editprof">Düzenle</button></div>';
     h+='<h1>'+esc(p.name)+'</h1><div class="sub">'+(p.br?esc(p.br)+' · ':'')+p.students.length+' öğrenci</div><div class="list">';
     p.students.forEach(function(s){var n=nextL(s);h+='<button class="row" data-act="stu" data-id="'+s.id+'"><span><div class="n">'+esc(s.name)+'</div><div class="s">'+(n?'sıradaki: '+short(n.date)+' '+n.time:'tüm dersler tamam')+'</div></span><span class="k">'+(ui.selk==='stu'?mk(s.id):left(s)+'<span class="s" style="display:inline"> / '+s.lessons.length+'</span>')+'</span></button>'});
-    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button><button class="link" data-act="summary">Aylık özet</button><button class="link" data-act="xl">Excel\'e aktar</button>'+(p.students.length>1?'<button class="link" data-act="tsel" data-id="stu">Toplu sil</button>':'');
+    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button><button class="link" data-act="month">Aylık takvim</button><button class="link" data-act="summary">Aylık özet</button><button class="link" data-act="xl">Excel\'e aktar</button><button class="link" data-act="gen">Genel rapor</button>'+(p.students.length>1?'<button class="link" data-act="tsel" data-id="stu">Toplu sil</button>':'');
     if(ui.selk==='stu')h+=selBar();
   }else{
     var l=left(st),t=st.lessons.length;
@@ -239,7 +267,7 @@ function render(){
     h+='<div class="list">';
     st.lessons.forEach(function(x,j){var m=x.st==='d'?'':x.st==='a'?'✕':'',sl=ui.selk==='les',on=ui.sel.indexOf(x.id)>-1;h+='<button class="ls'+(x.st==='d'?' dn':'')+(sl&&on?' sel':'')+'" data-act="lesson" data-id="'+x.id+'"><span class="i">'+(j+1)+'</span><span class="t">'+label(x.date)+'</span><span class="h">'+x.time+'</span><span class="m '+(sl?(on?'d':'p'):x.st)+'">'+(sl?'':m)+'</span></button>'});
     h+='</div>'+(isO(p)?'<button class="btn" data-act="newpack" style="margin-top:18px">Yeni paket ekle</button><button class="link" data-act="addl">Tek ders ekle</button><button class="link" data-act="week">Haftalık takvim</button>':'<button class="link" data-act="addl">Ders ekle</button>')+'<button class="link" data-act="calall">Takvime ekle</button><button class="link" data-act="summary">Aylık özet</button><button class="link" data-act="xl">Excel\'e aktar</button>';
-    h+='<button class="link" data-act="bulk">Toplu işlemler</button>';
+    h+='<button class="link" data-act="rep">Rapor</button><button class="link" data-act="bulk">Toplu işlemler</button>';
     if(ui.selk==='les')h+=selBar();
   }
   a.innerHTML=h;
@@ -263,11 +291,13 @@ function editStu(){var st=stu();sheet('<h3>'+(isO(prof())?'Profilim':'Öğrenci'
 /* plan kartı */
 var shareNote='';
 function wrap(ctx,text,max){var words=text.split(/\s+/),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>max&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
-function card(st,note,tname){
+function dfmt(d){return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()}
+function card(st,note,tname,report){
+  var cnt={d:0,a:0,p:0};st.lessons.forEach(function(l){cnt[l.st]++});var att=cnt.d+cnt.a;
   var W=1080,PAD=84,RH=74,F='"Cormorant Garamond",Georgia,serif';
   var tmp=document.createElement('canvas').getContext('2d');tmp.font='400 40px '+F;
   var nl=note?note.split('\n').reduce(function(a,x){return a.concat(wrap(tmp,x,W-2*PAD))},[]):[];
-  var H=PAD+120+90+(nl.length?nl.length*54+70:0)+30+st.lessons.length*RH+120;
+  var H=PAD+120+90+(nl.length?nl.length*54+70:0)+30+st.lessons.length*RH+120+(report?230+(att?56:0):0);
   var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
   x.fillStyle='#f6f5f2';x.fillRect(0,0,W,H);x.fillStyle='#111';x.strokeStyle='#111';
   /* yin-yang */
@@ -279,8 +309,9 @@ function card(st,note,tname){
   x.fillText('ZENSEANS'.split('').join('\u200a'),W-PAD,PAD+34);
   x.textAlign='left';var y=PAD+150;
   x.fillStyle='#111';x.font='300 84px '+F;x.fillText(st.name,PAD,y);
-  y+=54;x.font='400 34px '+F;x.fillStyle='#8a8a86';x.fillText(('KALAN DERS  '+left(st)+' / '+st.lessons.length).split('').join('\u200a'),PAD,y);
+  y+=54;x.font='400 34px '+F;x.fillStyle='#8a8a86';x.fillText((report?'DERS RAPORU  '+dfmt(new Date()):'KALAN DERS  '+left(st)+' / '+st.lessons.length).split('').join('\u200a'),PAD,y);
   y+=34;
+  if(report){y+=16;var cw=(W-2*PAD)/4;[['TOPLAM',st.lessons.length],['GELDİ',cnt.d],['GELMEDİ',cnt.a],['KALAN',left(st)]].forEach(function(t,i){x.textAlign='left';x.fillStyle='#111';x.font='300 104px '+F;x.fillText(String(t[1]),PAD+i*cw,y+92);x.fillStyle='#8a8a86';x.font='400 26px '+F;x.fillText(t[0].split('').join('\u200a'),PAD+i*cw+4,y+138)});y+=170+(att?24:0);if(att){x.fillStyle='#8a8a86';x.font='400 32px '+F;x.fillText(('KATILIM  %'+Math.round(cnt.d*100/att)).split('').join('\u200a'),PAD,y+10);y+=56}y+=10}
   if(nl.length){x.strokeStyle='#d9d8d3';x.lineWidth=2;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();y+=62;x.fillStyle='#111';x.font='400 40px '+F;nl.forEach(function(t){x.fillText(t,PAD,y);y+=54});y+=-10;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();y+=22}
   else{y+=6}
   st.lessons.forEach(function(l,i){
@@ -297,21 +328,52 @@ function card(st,note,tname){
   x.textAlign='left';x.fillStyle='#8a8a86';x.font='400 30px '+F;if(tname)x.fillText('Hoca: '+tname,PAD,y+62);
   return c;
 }
-function shareSheet(){
-  var st=stu(),p=prof();
-  sheet('<h3>Plan kartı</h3><img class="prev" id="prev" alt="Plan kartı"><label class="f"><span>Kartın üstüne not (isteğe bağlı)</span><textarea id="note" placeholder="Örn: Öğrencimizin 25 Aralık dersi ertelenmiştir.">'+esc(shareNote)+'</textarea></label><div class="msg" id="msg">Resmi basılı tutarak da kaydedebilirsin.</div><div class="acts"><button class="btn" data-act="close">Kapat</button>'+(isO(p)?'':'<button class="btn" data-act="sendlink">Bağlantı</button>')+'<button class="btn fill" data-act="doshare">Paylaş</button></div>');
-  var t;function draw(){var c=card(st,$('note').value.trim(),isO(p)?'':p.name);$('prev').src=c.toDataURL('image/png')}
+
+function genCard(p,note){
+  var W=1080,PAD=84,RH=84,F='"Cormorant Garamond",Georgia,serif',rows=p.students;
+  var tmp=document.createElement('canvas').getContext('2d');tmp.font='400 40px '+F;
+  var nl=note?note.split('\n').reduce(function(a,t){return a.concat(wrap(tmp,t,W-2*PAD))},[]):[];
+  var H=PAD+150+90+(nl.length?nl.length*54+70:0)+80+(rows.length+1)*RH+110;
+  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#f6f5f2';x.fillRect(0,0,W,H);x.fillStyle='#111';x.strokeStyle='#111';
+  x.save();x.translate(PAD,PAD-10);x.scale(.9,.9);
+  x.lineWidth=3;x.beginPath();x.arc(50,50,47,0,7);x.fillStyle='#f6f5f2';x.fill();x.stroke();
+  x.fillStyle='#111';x.fill(new Path2D('M50,3a47,47 0 0 1 0,94 23.5,23.5 0 0 1 0,-47 23.5,23.5 0 0 0 0,-47'));
+  x.beginPath();x.arc(50,26.5,6.5,0,7);x.fill();x.fillStyle='#f6f5f2';x.beginPath();x.arc(50,73.5,6.5,0,7);x.fill();x.restore();
+  x.textBaseline='alphabetic';x.textAlign='right';x.font='400 30px '+F;x.fillStyle='#8a8a86';x.fillText('ZENSEANS'.split('').join('\u200a'),W-PAD,PAD+34);
+  x.textAlign='left';var y=PAD+150;
+  x.fillStyle='#111';x.font='300 84px '+F;x.fillText(p.name,PAD,y);
+  y+=54;x.font='400 34px '+F;x.fillStyle='#8a8a86';x.fillText(((p.br?p.br+'  ·  ':'')+'GENEL RAPOR  '+dfmt(new Date())).split('').join('\u200a'),PAD,y);y+=34;
+  x.strokeStyle='#d9d8d3';x.lineWidth=2;
+  if(nl.length){x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();y+=62;x.fillStyle='#111';x.font='400 40px '+F;nl.forEach(function(t){x.fillText(t,PAD,y);y+=54});y+=-10}
+  else y+=6;
+  var cols=[['GELDİ',W-PAD-510],['GELMEDİ',W-PAD-340],['PLANLI',W-PAD-170],['TOPLAM',W-PAD]];
+  y+=60;x.fillStyle='#8a8a86';x.font='400 26px '+F;x.textAlign='right';cols.forEach(function(k){x.fillText(k[0].split('').join('\u200a'),k[1],y)});y+=20;
+  var tot=[0,0,0,0];
+  rows.forEach(function(s){var d=0,a=0,pl=0;s.lessons.forEach(function(l){if(l.st==='d')d++;else if(l.st==='a')a++;else pl++});var v=[d,a,pl,s.lessons.length];v.forEach(function(n,i){tot[i]+=n});
+    x.strokeStyle='#d9d8d3';x.lineWidth=2;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();
+    var by=y+RH/2+12;x.fillStyle='#111';x.font='400 40px '+F;x.textAlign='left';var nm=s.name,mw=W-2*PAD-540;while(tmp.measureText(nm).width>mw&&nm.length>3)nm=nm.slice(0,-1);if(nm!==s.name)nm=nm.trim()+'…';x.fillText(nm,PAD,by);
+    x.textAlign='right';v.forEach(function(n,i){x.fillStyle=i===1&&n?'#111':'#111';x.fillText(String(n),cols[i][1],by)});y+=RH});
+  x.strokeStyle='#111';x.lineWidth=3;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();
+  var by2=y+RH/2+12;x.fillStyle='#111';x.font='500 40px '+F;x.textAlign='left';x.fillText('TOPLAM'.split('').join('\u200a'),PAD,by2);x.textAlign='right';tot.forEach(function(n,i){x.fillText(String(n),cols[i][1],by2)});
+  return c}
+function mkCard(kind,note){var p=prof(),st=stu();return kind==='gen'?genCard(p,note):kind==='rep'?card(st,note,isO(p)?'':p.name,true):card(st,note,isO(p)?'':p.name)}
+function shareSheet(kind){
+  var st=stu(),p=prof();ui.sk=kind;
+  var T=kind==='gen'?'Genel rapor':kind==='rep'?'Ders raporu':'Plan kartı',PH=kind==='plan'?'Örn: Öğrencimizin 25 Aralık dersi ertelenmiştir.':'Örn: Aralık ayı raporumuzdur.';
+  sheet('<h3>'+T+'</h3><img class="prev" id="prev" alt="'+T+'"><label class="f"><span>Kartın üstüne not (isteğe bağlı)</span><textarea id="note" placeholder="'+PH+'">'+esc(shareNote)+'</textarea></label><div class="msg" id="msg">Resmi basılı tutarak da kaydedebilirsin.</div><div class="acts"><button class="btn" data-act="close">Kapat</button>'+(kind==='plan'&&!isO(p)?'<button class="btn" data-act="sendlink">Bağlantı</button>':'')+'<button class="btn fill" data-act="doshare">Paylaş</button></div>');
+  var t;function draw(){$('prev').src=mkCard(kind,$('note').value.trim()).toDataURL('image/png')}
   var go=function(){try{draw()}catch(e){msg('Kart çizilemedi')}};
   try{document.fonts.load('300 84px "Cormorant Garamond"','ğüşİıöçĞÜŞÖÇ').then(go,go)}catch(e){go()}
   go();
   $('note').addEventListener('input',function(){shareNote=$('note').value;clearTimeout(t);t=setTimeout(go,250)});
 }
 function doShare(){
-  var st=stu(),p=prof(),note=$('note').value.trim();
-  var c=card(st,note,isO(p)?'':p.name);
+  var st=stu(),p=prof(),note=$('note').value.trim(),kind=ui.sk||'plan';
+  var c=mkCard(kind,note),base=kind==='gen'?'genel-rapor-'+p.name:(kind==='rep'?'ders-raporu-':'ders-plani-')+st.name;
   c.toBlob(function(b){
     if(!b){msg('Resim oluşturulamadı');return}
-    var f=new File([b],'ders-plani-'+st.name.replace(/[^A-Za-z0-9ÇçĞğİıÖöŞşÜü]+/g,'-')+'.png',{type:'image/png'});
+    var f=new File([b],base.replace(/[^A-Za-z0-9ÇçĞğİıÖöŞşÜü]+/g,'-')+'.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:note||undefined}).catch(function(){});return}}catch(e){}
     msg('Paylaşma menüsü bu cihazda açılmadı. Resmi basılı tutup kaydet.');
   },'image/png');
@@ -483,12 +545,19 @@ document.addEventListener('click',function(e){
   if(a==='bafterok'){var d9=$('bad').value;if(!d9){msg('Tarihi seç');return}var gone=afterList(st,d9).map(function(x){return x.id});if(!gone.length){msg('Silinecek ders yok');return}st.lessons=st.lessons.filter(function(x){return gone.indexOf(x.id)<0});save();close();render();return}
   if(a==='summary'){sumSheet();return}
   if(a==='xl'){xlSheet();return}
+  if(a==='month'){ui.view='month';ui.mm=null;render();window.scrollTo(0,0);return}
+  if(a==='mmp'||a==='mmn'){ui.mm.m+=(a==='mmn'?1:-1);if(ui.mm.m<0){ui.mm.m=11;ui.mm.y--}if(ui.mm.m>11){ui.mm.m=0;ui.mm.y++}render();return}
+  if(a==='mday'){daySheet(id);return}
+  if(a==='dayl'){ui.sid=el.getAttribute('data-sid');lessonSheet(id);return}
+  if(a==='dayadd'){slotSheet(id,'19:00');return}
   if(a==='xlw'){xlGo('w');return}
   if(a==='xlm'){xlGo('m');return}
   if(a==='xla'){xlGo('a');return}
   if(a==='smp'||a==='smn'){ui.sm.m+=(a==='smn'?1:-1);if(ui.sm.m<0){ui.sm.m=11;ui.sm.y--}if(ui.sm.m>11){ui.sm.m=0;ui.sm.y++}sumSheet();return}
   if(a==='sumshare'){sendText(sumText(p));return}
-  if(a==='share'){shareSheet();return}
+  if(a==='share'){shareSheet('plan');return}
+  if(a==='rep'){shareSheet('rep');return}
+  if(a==='gen'){if(!p.students.length){return}shareSheet('gen');return}
   if(a==='doshare'){doShare();return}
 });
 
