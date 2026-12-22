@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZenSeans</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ZenSeans">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f6f5f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f2;--ink:#111;--soft:#8a8a86;--line:#d9d8d3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 18px) 22px calc(env(safe-area-inset-bottom) + 28px);max-width:430px;margin:0 auto;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink);user-select:text;-webkit-user-select:text}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;min-height:34px}
+.logo{width:30px;height:30px}
+.brand{font-size:22px;letter-spacing:.3em;text-transform:uppercase}
+.back{font-size:30px;color:var(--soft);width:40px;text-align:left}
+.cap{font-size:15px;letter-spacing:.28em;text-transform:uppercase;color:var(--soft)}
+h1{font-weight:300;font-size:40px;margin:26px 0 4px;letter-spacing:.02em}
+.sub{color:var(--soft);font-size:18px;letter-spacing:.06em}
+.list{margin-top:22px;border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:16px 0;border-bottom:1px solid var(--line);gap:14px}
+.row .n{font-size:26px;font-weight:400}
+.row .s{font-size:16px;color:var(--soft);letter-spacing:.05em;margin-top:2px}
+.row .k{font-size:34px;font-weight:300;min-width:34px;text-align:right}
+.btn{display:block;margin:22px auto 0;padding:13px 30px;border:1px solid var(--ink);border-radius:40px;font-size:18px;letter-spacing:.2em;text-transform:uppercase}
+.btn.fill{background:var(--ink);color:var(--bg)}
+.btn:active{opacity:.6}
+.link{display:block;margin:22px auto 0;font-size:16px;letter-spacing:.22em;text-transform:uppercase;color:var(--soft);border-bottom:1px solid var(--line);padding-bottom:3px}
+.credit{margin-top:42px;text-align:center;font-size:15px;letter-spacing:.2em;color:var(--soft);text-transform:uppercase}
+.ringwrap{position:relative;width:170px;height:170px;margin:22px auto 4px}
+.ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.track{fill:none;stroke:var(--line);stroke-width:1}
+.arc{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.num{font-size:58px;font-weight:300;line-height:1}
+.of{font-size:14px;letter-spacing:.2em;white-space:nowrap;text-transform:uppercase;color:var(--soft);margin-top:4px}
+.calhead{display:flex;align-items:center;justify-content:space-between;font-size:22px;letter-spacing:.08em;margin-top:30px}
+.calhead button{font-size:26px;width:40px;height:34px;color:var(--soft)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);row-gap:2px;margin-top:8px;text-align:center}
+.dow{font-size:13px;letter-spacing:.12em;color:var(--soft);padding-bottom:4px;text-transform:uppercase}
+.day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:18px;border-radius:50%;margin:1px auto;width:100%;max-width:44px;position:relative}
+.day.p{box-shadow:inset 0 0 0 1px var(--ink)}
+.day.d{background:var(--ink);color:var(--bg)}
+.day.a{box-shadow:inset 0 0 0 1px var(--soft);color:var(--soft);text-decoration:line-through}
+.day.t::after{content:"";position:absolute;bottom:3px;width:4px;height:4px;border-radius:50%;background:currentColor}
+.legend{display:flex;justify-content:center;gap:18px;margin-top:10px;font-size:13px;letter-spacing:.14em;color:var(--soft);text-transform:uppercase}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .a{box-shadow:inset 0 0 0 1px var(--ink)}.legend .b{background:var(--ink)}.legend .c{box-shadow:inset 0 0 0 1px var(--soft)}
+.ls{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px 0;border-bottom:1px solid var(--line)}
+.ls .i{width:26px;color:var(--soft);font-size:17px}
+.ls .t{flex:1;font-size:21px}
+.ls .h{font-size:20px;letter-spacing:.06em}
+.ls .m{width:20px;height:20px;border-radius:50%;flex:none}
+.ls .m.p{box-shadow:inset 0 0 0 1px var(--ink)}
+.ls .m.d{background:var(--ink)}
+.ls .m.a{box-shadow:inset 0 0 0 1px var(--soft);color:var(--soft);font-size:14px;line-height:20px;text-align:center}
+.ls.dn .t,.ls.dn .h{color:var(--soft)}
+.sheet{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 86%,transparent);display:none;align-items:flex-end;justify-content:center;z-index:5;overflow:auto}
+.sheet.on{display:flex}
+.panel{width:100%;max-width:430px;background:var(--bg);border-top:1px solid var(--ink);padding:24px 22px calc(env(safe-area-inset-bottom) + 26px);max-height:100dvh;overflow:auto}
+.panel h3{margin:0 0 14px;font-weight:400;font-size:21px;letter-spacing:.2em;text-transform:uppercase;text-align:center}
+.f{display:block;margin-top:14px}
+.f span{display:block;font-size:13px;letter-spacing:.26em;text-transform:uppercase;color:var(--soft);margin-bottom:4px}
+.f input,.f textarea{width:100%;font-size:22px;background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;outline:0;padding:4px 0}
+.f textarea{border:1px solid var(--line);padding:8px;font-size:20px;min-height:74px;resize:vertical}
+.chips{display:flex;justify-content:space-between;margin-top:4px}
+.chips button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);font-size:16px;color:var(--soft)}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.acts{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+.acts .btn{margin:0;padding:11px 20px;font-size:16px}
+.msg{min-height:20px;text-align:center;color:var(--soft);font-size:16px;margin-top:8px}
+.prev{width:100%;display:block;border:1px solid var(--line);margin-top:8px}
+</style>
+<div id="app"></div>
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<script>
+(function(){
+var KEY='zenseans-v1';
+var DAYS=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi','Pazar'];
+var SH=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+var MON=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+var S={profiles:[],active:null};
+var ui={view:'profiles',sid:null,my:null,pick:[],lid:null};
+var YIN='<svg class="logo" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#f6f5f2" stroke="#111" stroke-width="3"/><path d="M50,3a47,47 0 0 1 0,94 23.5,23.5 0 0 1 0,-47 23.5,23.5 0 0 0 0,-47" fill="#111"/><circle cx="50" cy="26.5" r="6.5" fill="#111"/><circle cx="50" cy="73.5" r="6.5" fill="#f6f5f2"/></svg>';
+var $=function(i){return document.getElementById(i)};
+function p2(n){return n<10?'0'+n:''+n}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r);if(o&&o.profiles)S=o}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function prof(){return S.profiles.filter(function(p){return p.id===S.active})[0]}
+function stu(){var p=prof();return p&&p.students.filter(function(s){return s.id===ui.sid})[0]}
+function pd(s){var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])}
+function fd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+function wd(s){return (pd(s).getDay()+6)%7}
+function label(s){var d=pd(s);return DAYS[wd(s)]+', '+d.getDate()+' '+MON[d.getMonth()]}
+function short(s){var d=pd(s);return SH[wd(s)]+' '+d.getDate()+' '+MON[d.getMonth()].slice(0,3)}
+function sortL(st){st.lessons.sort(function(a,b){var x=a.date+a.time,y=b.date+b.time;return x<y?-1:x>y?1:0})}
+function left(st){return st.lessons.filter(function(l){return l.st!=='d'}).length}
+function nextL(st){return st.lessons.filter(function(l){return l.st!=='d'})[0]}
+function findL(st,id){return st.lessons.filter(function(l){return l.id===id})[0]}
+function ring(l,t){var C=578.05,f=t?l/t:0;return '<svg viewBox="0 0 200 200"><circle class="track" cx="100" cy="100" r="92"/><circle class="arc" cx="100" cy="100" r="92" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-f*0.94)).toFixed(1)+'"/></svg>'}
+function gen(count,days,time,start){var out=[],d=pd(start),i;for(i=0;i<900&&out.length<count;i++){if(days.indexOf(wd(fd(d)))>-1)out.push({id:uid(),date:fd(d),time:time,st:'p'});d.setDate(d.getDate()+1)}return out}
+
+/* ekranlar */
+function render(){
+  var a=$('app'),h='',p=prof(),st=stu();
+  if(ui.view==='profiles'||!p){
+    h='<div class="top">'+YIN+'<span class="brand">ZenSeans</span><span style="width:30px"></span></div>';
+    h+='<h1>Profiller</h1><div class="sub">'+(S.profiles.length?'Profilini seç':'Başlamak için profil oluştur')+'</div>';
+    if(S.profiles.length){h+='<div class="list">';S.profiles.forEach(function(q){h+='<button class="row" data-act="prof" data-id="'+q.id+'"><span><div class="n">'+esc(q.name)+'</div><div class="s">'+q.students.length+' öğrenci</div></span><span class="k">›</span></button>'});h+='</div>'}
+    h+='<button class="btn'+(S.profiles.length?'':' fill')+'" data-act="newprof">Profil oluştur</button>';
+    h+='<div class="credit">Mehdi Doğan tarafından geliştirildi</div>';
+  }else if(ui.view==='home'||!st){
+    h='<div class="top"><button class="back" data-act="profs" aria-label="Profiller">‹</button><span class="brand">ZenSeans</span><span style="width:40px"></span></div>';
+    h+='<h1>'+esc(p.name)+'</h1><div class="sub">'+p.students.length+' öğrenci</div><div class="list">';
+    p.students.forEach(function(s){var n=nextL(s);h+='<button class="row" data-act="stu" data-id="'+s.id+'"><span><div class="n">'+esc(s.name)+'</div><div class="s">'+(n?'sıradaki: '+short(n.date)+' '+n.time:'tüm dersler tamam')+'</div></span><span class="k">'+left(s)+'<span class="s" style="display:inline"> / '+s.lessons.length+'</span></span></button>'});
+    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button>';
+    h+='<div class="credit">Mehdi Doğan tarafından geliştirildi</div>';
+  }else{
+    var l=left(st),t=st.lessons.length;
+    h='<div class="top"><button class="back" data-act="home" aria-label="Geri">‹</button><span class="cap">'+esc(p.name)+'</span><button class="cap" data-act="editstu">Düzenle</button></div>';
+    h+='<h1 style="text-align:center">'+esc(st.name)+'</h1>';
+    h+='<div class="ringwrap">'+ring(l,t)+'<div class="center"><div class="num">'+l+'</div><div class="of">/ '+t+' ders</div></div></div>';
+    h+='<button class="btn fill" data-act="share">Planı paylaş</button>';
+    if(!ui.my){var n=nextL(st),d=n?pd(n.date):new Date();ui.my={y:d.getFullYear(),m:d.getMonth()}}
+    h+='<div class="calhead"><button data-act="pm" aria-label="Önceki ay">‹</button><span>'+MON[ui.my.m]+' '+ui.my.y+'</span><button data-act="nm" aria-label="Sonraki ay">›</button></div><div class="grid">';
+    SH.forEach(function(x){h+='<div class="dow">'+x+'</div>'});
+    var first=(new Date(ui.my.y,ui.my.m,1).getDay()+6)%7,dim=new Date(ui.my.y,ui.my.m+1,0).getDate(),i,tk=fd(new Date());
+    for(i=0;i<first;i++)h+='<div></div>';
+    for(i=1;i<=dim;i++){
+      var k=ui.my.y+'-'+p2(ui.my.m+1)+'-'+p2(i),ls=st.lessons.filter(function(x){return x.date===k}),c='',act='calday',idv=k;
+      if(ls.length){var pl=ls.filter(function(x){return x.st==='p'})[0]||ls.filter(function(x){return x.st==='a'})[0]||ls[0];c=pl.st;act='lesson';idv=pl.id}
+      h+='<button class="day '+c+(k===tk?' t':'')+'" data-act="'+act+'" data-id="'+idv+'">'+i+'</button>';
+    }
+    h+='</div><div class="legend"><span><i class="a"></i>planlı</span><span><i class="b"></i>geldi</span><span><i class="c"></i>gelmedi</span></div>';
+    h+='<div class="list">';
+    st.lessons.forEach(function(x,j){var m=x.st==='d'?'':x.st==='a'?'✕':'';h+='<button class="ls'+(x.st==='d'?' dn':'')+'" data-act="lesson" data-id="'+x.id+'"><span class="i">'+(j+1)+'</span><span class="t">'+label(x.date)+'</span><span class="h">'+x.time+'</span><span class="m '+x.st+'">'+m+'</span></button>'});
+    h+='</div><button class="link" data-act="addl">Ders ekle</button>';
+  }
+  a.innerHTML=h;
+}
+
+/* sheet */
+function sheet(h){$('panel').innerHTML=h;$('sheet').classList.add('on')}
+function close(){$('sheet').classList.remove('on');$('panel').innerHTML=''}
+function msg(t){var e=$('msg');if(e)e.textContent=t}
+function chips(sel){var h='<div class="chips" id="chips">';SH.forEach(function(x,i){h+='<button data-act="chip" data-id="'+i+'" class="'+(sel.indexOf(i)>-1?'on':'')+'">'+x.slice(0,2)+'</button>'});return h+'</div>'}
+function newProf(){sheet('<h3>Profil oluştur</h3><label class="f"><span>Adın</span><input id="pn" placeholder="Hoca adı" autocomplete="off"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="saveprof">Oluştur</button></div>')}
+function newStu(){ui.pick=[];sheet('<h3>Öğrenci ekle</h3><label class="f"><span>Öğrenci adı</span><input id="sn" placeholder="Ad Soyad" autocomplete="off"></label><label class="f"><span>Ders sayısı</span><input id="sc" type="number" inputmode="numeric" min="1" max="100" value="12"></label><div class="f"><span>Haftalık günler</span>'+chips([])+'</div><label class="f"><span>Saat</span><input id="stime" type="time" value="19:00"></label><label class="f"><span>Başlangıç tarihi</span><input id="sd" type="date" value="'+fd(new Date())+'"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="savestu">Takvime diz</button></div>')}
+function lessonSheet(id){
+  var st=stu(),l=findL(st,id);if(!l)return;ui.lid=id;
+  sheet('<h3>'+label(l.date)+' · '+l.time+'</h3><div class="acts"><button class="btn fill" data-act="mark" data-id="d">Geldi</button><button class="btn" data-act="mark" data-id="a">Gelmedi</button>'+(l.st!=='p'?'<button class="btn" data-act="mark" data-id="p">Planlıya al</button>':'')+'</div><div class="f"><span>Başka güne / saate kaydır</span></div><div class="acts" style="margin-top:6px"><input id="md" type="date" value="'+l.date+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"><input id="mt" type="time" value="'+l.time+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"></div><div class="acts"><button class="btn fill" data-act="move">Kaydır</button><button class="btn" data-act="dell">Dersi sil</button><button class="btn" data-act="close">Kapat</button></div>');
+}
+function addLesson(date){sheet('<h3>Ders ekle</h3><label class="f"><span>Tarih</span><input id="ad" type="date" value="'+(date||fd(new Date()))+'"></label><label class="f"><span>Saat</span><input id="at" type="time" value="19:00"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="savel">Ekle</button></div>')}
+function editStu(){var st=stu();sheet('<h3>Öğrenci</h3><label class="f"><span>Ad</span><input id="en" value="'+esc(st.name)+'" autocomplete="off"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn fill" data-act="saveen">Kaydet</button><button class="btn" data-act="delstu">Öğrenciyi sil</button><button class="btn" data-act="close">Kapat</button></div>')}
+
+/* plan kartı */
+var shareNote='';
+function wrap(ctx,text,max){var words=text.split(/\s+/),lines=[],cur='';words.forEach(function(w){var t=cur?cur+' '+w:w;if(ctx.measureText(t).width>max&&cur){lines.push(cur);cur=w}else cur=t});if(cur)lines.push(cur);return lines}
+function card(st,note,tname){
+  var W=1080,PAD=84,RH=74,F='"Cormorant Garamond",Georgia,serif';
+  var tmp=document.createElement('canvas').getContext('2d');tmp.font='400 40px '+F;
+  var nl=note?note.split('\n').reduce(function(a,x){return a.concat(wrap(tmp,x,W-2*PAD))},[]):[];
+  var H=PAD+120+90+(nl.length?nl.length*54+70:0)+30+st.lessons.length*RH+120;
+  var c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');
+  x.fillStyle='#f6f5f2';x.fillRect(0,0,W,H);x.fillStyle='#111';x.strokeStyle='#111';
+  /* yin-yang */
+  x.save();x.translate(PAD,PAD-10);x.scale(.9,.9);
+  x.lineWidth=3;x.beginPath();x.arc(50,50,47,0,7);x.fillStyle='#f6f5f2';x.fill();x.stroke();
+  x.fillStyle='#111';x.fill(new Path2D('M50,3a47,47 0 0 1 0,94 23.5,23.5 0 0 1 0,-47 23.5,23.5 0 0 0 0,-47'));
+  x.beginPath();x.arc(50,26.5,6.5,0,7);x.fill();x.fillStyle='#f6f5f2';x.beginPath();x.arc(50,73.5,6.5,0,7);x.fill();x.restore();
+  x.fillStyle='#111';x.textBaseline='alphabetic';x.textAlign='right';x.font='400 30px '+F;x.fillStyle='#8a8a86';
+  x.fillText('ZENSEANS'.split('').join('\u200a'),W-PAD,PAD+34);
+  x.textAlign='left';var y=PAD+150;
+  x.fillStyle='#111';x.font='300 84px '+F;x.fillText(st.name,PAD,y);
+  y+=54;x.font='400 34px '+F;x.fillStyle='#8a8a86';x.fillText(('KALAN DERS  '+left(st)+' / '+st.lessons.length).split('').join('\u200a'),PAD,y);
+  y+=34;
+  if(nl.length){x.strokeStyle='#d9d8d3';x.lineWidth=2;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();y+=62;x.fillStyle='#111';x.font='400 40px '+F;nl.forEach(function(t){x.fillText(t,PAD,y);y+=54});y+=-10;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();y+=22}
+  else{y+=6}
+  st.lessons.forEach(function(l,i){
+    var by=y+i*RH+RH/2+10,done=l.st==='d';
+    x.strokeStyle='#d9d8d3';x.lineWidth=2;x.beginPath();x.moveTo(PAD,y+i*RH);x.lineTo(W-PAD,y+i*RH);x.stroke();
+    x.fillStyle=done?'#8a8a86':'#111';x.font='400 32px '+F;x.textAlign='left';x.fillText(String(i+1),PAD,by);
+    x.font='400 40px '+F;x.fillText(label(l.date),PAD+70,by);
+    x.textAlign='right';x.fillText(l.time,W-PAD-60,by);
+    var cx=W-PAD-18,cy=by-12;x.lineWidth=3;x.strokeStyle=done?'#111':l.st==='a'?'#8a8a86':'#111';
+    x.beginPath();x.arc(cx,cy,14,0,7);if(done){x.fillStyle='#111';x.fill()}else x.stroke();
+    if(l.st==='a'){x.beginPath();x.moveTo(cx-7,cy-7);x.lineTo(cx+7,cy+7);x.moveTo(cx+7,cy-7);x.lineTo(cx-7,cy+7);x.stroke()}
+  });
+  y+=st.lessons.length*RH;x.strokeStyle='#d9d8d3';x.lineWidth=2;x.beginPath();x.moveTo(PAD,y);x.lineTo(W-PAD,y);x.stroke();
+  x.textAlign='left';x.fillStyle='#8a8a86';x.font='400 30px '+F;x.fillText('Hoca: '+tname,PAD,y+62);
+  return c;
+}
+function shareSheet(){
+  var st=stu(),p=prof();
+  sheet('<h3>Plan kartı</h3><img class="prev" id="prev" alt="Plan kartı"><label class="f"><span>Kartın üstüne not (isteğe bağlı)</span><textarea id="note" placeholder="Örn: Öğrencimizin 25 Aralık dersi ertelenmiştir.">'+esc(shareNote)+'</textarea></label><div class="msg" id="msg">Resmi basılı tutarak da kaydedebilirsin.</div><div class="acts"><button class="btn" data-act="close">Kapat</button><button class="btn fill" data-act="doshare">Paylaş</button></div>');
+  var t;function draw(){var c=card(st,$('note').value.trim(),p.name);$('prev').src=c.toDataURL('image/png')}
+  var go=function(){try{draw()}catch(e){msg('Kart çizilemedi')}};
+  try{document.fonts.load('300 84px "Cormorant Garamond"','ğüşİıöçĞÜŞÖÇ').then(go,go)}catch(e){go()}
+  go();
+  $('note').addEventListener('input',function(){shareNote=$('note').value;clearTimeout(t);t=setTimeout(go,250)});
+}
+function doShare(){
+  var st=stu(),p=prof(),note=$('note').value.trim();
+  var c=card(st,note,p.name);
+  c.toBlob(function(b){
+    if(!b){msg('Resim oluşturulamadı');return}
+    var f=new File([b],'ders-plani-'+st.name.replace(/[^A-Za-z0-9ÇçĞğİıÖöŞşÜü]+/g,'-')+'.png',{type:'image/png'});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:note||undefined}).catch(function(){});return}}catch(e){}
+    msg('Paylaşma menüsü bu cihazda açılmadı. Resmi basılı tutup kaydet.');
+  },'image/png');
+}
+
+/* tıklamalar */
+document.addEventListener('click',function(e){
+  var el=e.target.closest('[data-act]');if(!el)return;
+  var a=el.getAttribute('data-act'),id=el.getAttribute('data-id'),st=stu(),p=prof();
+  if(a==='close'){close();return}
+  if(a==='prof'){S.active=id;ui.view='home';save();render();return}
+  if(a==='profs'){ui.view='profiles';render();return}
+  if(a==='newprof'){newProf();return}
+  if(a==='saveprof'){var n=$('pn').value.trim();if(!n){msg('Bir ad yaz');return}var q={id:uid(),name:n,students:[]};S.profiles.push(q);S.active=q.id;ui.view='home';save();close();render();return}
+  if(a==='newstu'){newStu();return}
+  if(a==='chip'){var i=+id,k=ui.pick.indexOf(i);if(k>-1)ui.pick.splice(k,1);else ui.pick.push(i);el.classList.toggle('on');return}
+  if(a==='savestu'){
+    var nm=$('sn').value.trim(),cnt=parseInt($('sc').value,10),tm=$('stime').value,sd=$('sd').value;
+    if(!nm){msg('Öğrenci adını yaz');return}
+    if(!(cnt>0&&cnt<=100)){msg('Ders sayısı 1 ile 100 arasında olsun');return}
+    if(!ui.pick.length){msg('En az bir gün seç');return}
+    if(!tm||!sd){msg('Saat ve tarihi seç');return}
+    var s={id:uid(),name:nm,lessons:gen(cnt,ui.pick,tm,sd)};p.students.push(s);ui.sid=s.id;ui.view='student';ui.my=null;save();close();render();return}
+  if(a==='stu'){ui.sid=id;ui.view='student';ui.my=null;render();window.scrollTo(0,0);return}
+  if(a==='home'){ui.view='home';render();return}
+  if(a==='pm'){ui.my.m--;if(ui.my.m<0){ui.my.m=11;ui.my.y--}render();return}
+  if(a==='nm'){ui.my.m++;if(ui.my.m>11){ui.my.m=0;ui.my.y++}render();return}
+  if(a==='lesson'){lessonSheet(id);return}
+  if(a==='calday'){addLesson(id);return}
+  if(a==='addl'){addLesson();return}
+  if(a==='savel'){var d=$('ad').value,t=$('at').value;if(!d||!t){msg('Tarih ve saati seç');return}st.lessons.push({id:uid(),date:d,time:t,st:'p'});sortL(st);save();close();render();return}
+  if(a==='mark'){var l=findL(st,ui.lid);if(l){l.st=id;save()}close();render();return}
+  if(a==='move'){var l2=findL(st,ui.lid),nd=$('md').value,nt=$('mt').value;if(l2&&nd&&nt){l2.date=nd;l2.time=nt;l2.st='p';sortL(st);save()}close();render();return}
+  if(a==='dell'){st.lessons=st.lessons.filter(function(x){return x.id!==ui.lid});save();close();render();return}
+  if(a==='editstu'){editStu();return}
+  if(a==='saveen'){var en=$('en').value.trim();if(!en){msg('Bir ad yaz');return}st.name=en;save();close();render();return}
+  if(a==='delstu'){sheet('<h3>Silinsin mi?</h3><div class="msg">'+esc(st.name)+' ve tüm ders planı silinecek. Geri alınamaz.</div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="delstu2">Evet, sil</button></div>');return}
+  if(a==='delstu2'){p.students=p.students.filter(function(x){return x.id!==ui.sid});ui.view='home';ui.sid=null;save();close();render();return}
+  if(a==='share'){shareSheet();return}
+  if(a==='doshare'){doShare();return}
+});
+
+load();
+if(S.active&&prof()){ui.view='home'}
+render();
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
