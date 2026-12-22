@@ -373,6 +373,7 @@ function doShare(){
   var c=mkCard(kind,note),base=kind==='gen'?'genel-rapor-'+p.name:(kind==='rep'?'ders-raporu-':'ders-plani-')+st.name;
   c.toBlob(function(b){
     if(!b){msg('Resim oluşturulamadı');return}
+    var fn=base.replace(/[^A-Za-z0-9ÇçĞğİıÖöŞşÜü]+/g,'-')+'.png';if(nat(fn,b,note,null))return;
     var f=new File([b],base.replace(/[^A-Za-z0-9ÇçĞğİıÖöŞşÜü]+/g,'-')+'.png',{type:'image/png'});
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:note||undefined}).catch(function(){});return}}catch(e){}
     msg('Paylaşma menüsü bu cihazda açılmadı. Resmi basılı tutup kaydet.');
@@ -382,7 +383,9 @@ function doShare(){
 /* yedek, bağlantı, takvim, özet */
 function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+function nat(name,blob,note,done){var C=window.Capacitor,P=C&&C.Plugins;if(!(C&&C.isNativePlatform&&C.isNativePlatform()&&P&&P.Filesystem&&P.Share))return false;var r=new FileReader();r.onload=function(){P.Filesystem.writeFile({path:name,data:String(r.result).split(',')[1],directory:'CACHE'}).then(function(w){return P.Share.share({files:[w.uri],text:note||undefined})}).then(function(){if(done)done()},function(){})};r.readAsDataURL(blob);return true}
 function sendFile(name,type,text,done){
+  if(nat(name,new Blob([text],{type:type}),'',done))return;
   var f;try{f=new File([text],name,{type:type})}catch(e){f=null}
   try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){if(done)done()},function(){});return}}catch(e){}
   var u=URL.createObjectURL(new Blob([text],{type:type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);if(done)done()}
