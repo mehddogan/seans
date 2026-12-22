@@ -179,7 +179,7 @@ function weekHTML(p){
       var top=(tmin(l.time)-hs*60)/60*RH,ht=dur/60*RH-2;
       h+='<button class="bk'+(l.st==='d'?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px" data-act="blk" data-id="'+l.id+'" data-sid="'+s.id+'">'+esc(s.name.split(' ')[0])+'<br>'+l.time+'</button>'})});
     h+='</div>'});
-  h+='</div><div class="legend"><span><i class="b"></i>dolu</span><span>boş saate dokun, ders ekle</span></div>';
+  h+='</div><div class="legend"><span><i class="b"></i>dolu</span><span>boş saate dokun, ders ekle</span></div><button class="link" data-act="xl">Excel\'e aktar</button>';
   return h}
 function slotSheet(date,time){
   var p=prof();
@@ -211,7 +211,7 @@ function render(){
     h='<div class="top"><button class="back" data-act="profs" aria-label="Profiller">‹</button><span class="brand">ZenSeans</span><button class="cap" data-act="editprof">Düzenle</button></div>';
     h+='<h1>'+esc(p.name)+'</h1><div class="sub">'+(p.br?esc(p.br)+' · ':'')+p.students.length+' öğrenci</div><div class="list">';
     p.students.forEach(function(s){var n=nextL(s);h+='<button class="row" data-act="stu" data-id="'+s.id+'"><span><div class="n">'+esc(s.name)+'</div><div class="s">'+(n?'sıradaki: '+short(n.date)+' '+n.time:'tüm dersler tamam')+'</div></span><span class="k">'+left(s)+'<span class="s" style="display:inline"> / '+s.lessons.length+'</span></span></button>'});
-    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button><button class="link" data-act="summary">Aylık özet</button>';
+    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button><button class="link" data-act="summary">Aylık özet</button><button class="link" data-act="xl">Excel\'e aktar</button>';
   }else{
     var l=left(st),t=st.lessons.length;
     h='<div class="top"><button class="back" data-act="'+(isO(p)?'profs':'home')+'" aria-label="Geri">‹</button><span class="cap">'+(isO(p)?(p.br?esc(p.br):'Öğrenci'):esc(p.name))+'</span><button class="cap" data-act="editstu">Düzenle</button></div>';
@@ -231,7 +231,7 @@ function render(){
     h+='</div><div class="legend"><span><i class="a"></i>planlı</span><span><i class="b"></i>geldi</span><span><i class="c"></i>gelmedi</span></div>';
     h+='<div class="list">';
     st.lessons.forEach(function(x,j){var m=x.st==='d'?'':x.st==='a'?'✕':'';h+='<button class="ls'+(x.st==='d'?' dn':'')+'" data-act="lesson" data-id="'+x.id+'"><span class="i">'+(j+1)+'</span><span class="t">'+label(x.date)+'</span><span class="h">'+x.time+'</span><span class="m '+x.st+'">'+m+'</span></button>'});
-    h+='</div>'+(isO(p)?'<button class="btn" data-act="newpack" style="margin-top:18px">Yeni paket ekle</button><button class="link" data-act="addl">Tek ders ekle</button><button class="link" data-act="week">Haftalık takvim</button>':'<button class="link" data-act="addl">Ders ekle</button>')+'<button class="link" data-act="calall">Takvime ekle</button><button class="link" data-act="summary">Aylık özet</button>';
+    h+='</div>'+(isO(p)?'<button class="btn" data-act="newpack" style="margin-top:18px">Yeni paket ekle</button><button class="link" data-act="addl">Tek ders ekle</button><button class="link" data-act="week">Haftalık takvim</button>':'<button class="link" data-act="addl">Ders ekle</button>')+'<button class="link" data-act="calall">Takvime ekle</button><button class="link" data-act="summary">Aylık özet</button><button class="link" data-act="xl">Excel\'e aktar</button>';
   }
   a.innerHTML=h;
 }
@@ -335,6 +335,22 @@ function sumSheet(){var p=prof();if(!ui.sm){var n=new Date();ui.sm={y:n.getFullY
   sheet('<h3>Aylık özet</h3><div class="calhead" style="margin-top:6px"><button data-act="smp" aria-label="Önceki ay">‹</button><span>'+MON[m]+' '+y+'</span><button data-act="smn" aria-label="Sonraki ay">›</button></div><div class="list" style="margin-top:6px">'+(rows||'<div class="msg">Henüz öğrenci yok.</div>')+'</div>'+(p.students.length>1?'<div class="msg" style="color:var(--ink)">Toplam: '+D+' geldi · '+A+' gelmedi · '+P+' planlı</div>':'')+'<div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Kapat</button><button class="btn fill" data-act="sumshare">Özeti gönder</button></div>')}
 function sendText(t){try{if(navigator.share){navigator.share({text:t}).catch(function(){});return}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){msg('Özet kopyalandı')},function(){msg('Kopyalanamadı')})}catch(e){msg('Kopyalanamadı')}}
 
+function csvCell(v){v=String(v);return /[;"\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function csvOf(p,from,to){var rows=[];p.students.forEach(function(s){s.lessons.forEach(function(l){if((!from||l.date>=from)&&(!to||l.date<=to))rows.push({s:s,l:l})})});
+  rows.sort(function(a,b){var x=a.l.date+a.l.time,y=b.l.date+b.l.time;return x<y?-1:x>y?1:0});
+  var out=['Tarih;Gün;Saat;Bitiş;Öğrenci;Branş;Durum'],DN={p:'Planlı',d:'Geldi',a:'Gelmedi'};
+  rows.forEach(function(r){var d=pd(r.l.date),e=tmin(r.l.time)+DUR(p);
+    out.push([p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear(),DAYS[wd(r.l.date)],r.l.time,p2(Math.floor(e/60)%24)+':'+p2(e%60),r.s.name,p.br||'',DN[r.l.st]||''].map(csvCell).join(';'))});
+  return {text:'\ufeffsep=;\r\n'+out.join('\r\n')+'\r\n',n:rows.length}}
+function xlSheet(){var ref=(ui.view==='week'&&ui.wk)?pd(ui.wk):new Date(),mon=mondayOf(ref),sun=new Date(mon);sun.setDate(sun.getDate()+6);
+  sheet('<h3>Excel\'e aktar</h3><div class="msg" style="min-height:0">Dosya Excel\'de ya da Google E-Tablolar\'da açılır.</div><div class="acts"><button class="btn fill" data-act="xlw">Bu hafta · '+mon.getDate()+' – '+sun.getDate()+' '+MON[sun.getMonth()].slice(0,3)+'</button><button class="btn fill" data-act="xlm">'+MON[ref.getMonth()]+' ayı</button><button class="btn fill" data-act="xla">Tüm dersler</button></div><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Kapat</button></div>')}
+function xlGo(kind){var p=prof(),ref=(ui.view==='week'&&ui.wk)?pd(ui.wk):new Date(),from,to,nm;
+  if(kind==='w'){var mon=mondayOf(ref),sun=new Date(mon);sun.setDate(sun.getDate()+6);from=fd(mon);to=fd(sun);nm='hafta-'+from}
+  else if(kind==='m'){from=ref.getFullYear()+'-'+p2(ref.getMonth()+1)+'-01';to=ref.getFullYear()+'-'+p2(ref.getMonth()+1)+'-31';nm='ay-'+from.slice(0,7)}
+  else nm='tum-dersler';
+  var r=csvOf(p,from,to);if(!r.n){msg('Bu aralıkta ders yok');return}
+  sendFile('ders-plani-'+nm+'.csv','text/csv',r.text,function(){msg(r.n+' ders aktarıldı')})}
+
 /* tıklamalar */
 document.addEventListener('click',function(e){
   var el=e.target.closest('[data-act]');
@@ -401,6 +417,10 @@ document.addEventListener('click',function(e){
   if(a==='calone'){var l1=findL(st,ui.lid);if(l1)addCal([l1]);return}
   if(a==='calall'){var tk2=fd(new Date());addCal(st.lessons.filter(function(x){return x.st==='p'&&x.date>=tk2}));return}
   if(a==='summary'){sumSheet();return}
+  if(a==='xl'){xlSheet();return}
+  if(a==='xlw'){xlGo('w');return}
+  if(a==='xlm'){xlGo('m');return}
+  if(a==='xla'){xlGo('a');return}
   if(a==='smp'||a==='smn'){ui.sm.m+=(a==='smn'?1:-1);if(ui.sm.m<0){ui.sm.m=11;ui.sm.y--}if(ui.sm.m>11){ui.sm.m=0;ui.sm.y++}sumSheet();return}
   if(a==='sumshare'){sendText(sumText(p));return}
   if(a==='share'){shareSheet();return}
