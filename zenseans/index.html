@@ -203,7 +203,7 @@ function render(){
     h='<div class="top">'+YIN+'<span class="brand">ZenSeans</span><span style="width:30px"></span></div>';
     h+='<h1>Profiller</h1><div class="sub">'+(S.profiles.length?'Profilini seç':'Başlamak için profil oluştur')+'</div>';
     if(S.profiles.length){h+='<div class="list">';S.profiles.forEach(function(q){h+='<button class="row" data-act="prof" data-id="'+q.id+'"><span><div class="n">'+esc(q.name)+'</div><div class="s">'+(q.br?esc(q.br)+' · ':'')+(isO(q)?'öğrenci profili':q.students.length+' öğrenci')+'</div></span><span class="k">›</span></button>'});h+='</div>'}
-    h+='<button class="btn'+(S.profiles.length?'':' fill')+'" data-act="newprof">Profil oluştur</button>';
+    h+='<button class="btn'+(S.profiles.length?'':' fill')+'" data-act="newprof">Profil oluştur</button><button class="link" data-act="backup">Yedek</button>';
     h+='<div class="credit">Mehdi Doğan tarafından geliştirildi</div>';
   }else if(ui.view==='week'){
     h=weekHTML(p);
@@ -211,7 +211,7 @@ function render(){
     h='<div class="top"><button class="back" data-act="profs" aria-label="Profiller">‹</button><span class="brand">ZenSeans</span><button class="cap" data-act="editprof">Düzenle</button></div>';
     h+='<h1>'+esc(p.name)+'</h1><div class="sub">'+(p.br?esc(p.br)+' · ':'')+p.students.length+' öğrenci</div><div class="list">';
     p.students.forEach(function(s){var n=nextL(s);h+='<button class="row" data-act="stu" data-id="'+s.id+'"><span><div class="n">'+esc(s.name)+'</div><div class="s">'+(n?'sıradaki: '+short(n.date)+' '+n.time:'tüm dersler tamam')+'</div></span><span class="k">'+left(s)+'<span class="s" style="display:inline"> / '+s.lessons.length+'</span></span></button>'});
-    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button>';
+    h+='</div><button class="btn fill" data-act="newstu">Öğrenci ekle</button><button class="link" data-act="week">Haftalık takvim</button><button class="link" data-act="summary">Aylık özet</button>';
   }else{
     var l=left(st),t=st.lessons.length;
     h='<div class="top"><button class="back" data-act="'+(isO(p)?'profs':'home')+'" aria-label="Geri">‹</button><span class="cap">'+(isO(p)?(p.br?esc(p.br):'Öğrenci'):esc(p.name))+'</span><button class="cap" data-act="editstu">Düzenle</button></div>';
@@ -231,7 +231,7 @@ function render(){
     h+='</div><div class="legend"><span><i class="a"></i>planlı</span><span><i class="b"></i>geldi</span><span><i class="c"></i>gelmedi</span></div>';
     h+='<div class="list">';
     st.lessons.forEach(function(x,j){var m=x.st==='d'?'':x.st==='a'?'✕':'';h+='<button class="ls'+(x.st==='d'?' dn':'')+'" data-act="lesson" data-id="'+x.id+'"><span class="i">'+(j+1)+'</span><span class="t">'+label(x.date)+'</span><span class="h">'+x.time+'</span><span class="m '+x.st+'">'+m+'</span></button>'});
-    h+='</div>'+(isO(p)?'<button class="btn" data-act="newpack" style="margin-top:18px">Yeni paket ekle</button><button class="link" data-act="addl">Tek ders ekle</button><button class="link" data-act="week">Haftalık takvim</button>':'<button class="link" data-act="addl">Ders ekle</button>');
+    h+='</div>'+(isO(p)?'<button class="btn" data-act="newpack" style="margin-top:18px">Yeni paket ekle</button><button class="link" data-act="addl">Tek ders ekle</button><button class="link" data-act="week">Haftalık takvim</button>':'<button class="link" data-act="addl">Ders ekle</button>')+'<button class="link" data-act="calall">Takvime ekle</button><button class="link" data-act="summary">Aylık özet</button>';
   }
   a.innerHTML=h;
 }
@@ -245,7 +245,7 @@ function newProf(){sheet('<h3>Profil oluştur</h3><label class="f"><span>Adın</
 function newStu(pack){ui.pick=[];sheet('<h3>'+(pack?'Yeni paket':'Öğrenci ekle')+'</h3>'+(pack?'':'<label class="f"><span>Öğrenci adı</span><input id="sn" placeholder="Ad Soyad" autocomplete="off"></label>')+'<label class="f"><span>Ders sayısı</span><input id="sc" type="number" inputmode="numeric" min="1" max="100" value="12"></label><div class="f"><span>Haftalık günler</span>'+chips([])+'</div><label class="f"><span>Saat</span><input id="stime" type="time" value="19:00"></label><label class="f"><span>Başlangıç tarihi</span><input id="sd" type="date" value="'+fd(new Date())+'"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="'+(pack?'savepack':'savestu')+'">Takvime diz</button></div>')}
 function lessonSheet(id){
   var st=stu(),l=findL(st,id);if(!l)return;ui.lid=id;
-  sheet('<h3>'+esc(st.name)+'<br>'+label(l.date)+' · '+l.time+'</h3><div class="acts"><button class="btn fill" data-act="mark" data-id="d">Geldi</button><button class="btn" data-act="mark" data-id="a">Gelmedi</button>'+(l.st!=='p'?'<button class="btn" data-act="mark" data-id="p">Planlıya al</button>':'')+'</div><div class="f"><span>Başka güne / saate kaydır</span></div><div class="acts" style="margin-top:6px"><input id="md" type="date" value="'+l.date+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"><input id="mt" type="time" value="'+l.time+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"></div><div class="msg" id="msg"></div><div class="acts"><button class="btn fill" data-act="move">Kaydır</button><button class="btn" data-act="dell">Dersi sil</button><button class="btn" data-act="close">Kapat</button></div>');
+  sheet('<h3>'+esc(st.name)+'<br>'+label(l.date)+' · '+l.time+'</h3><div class="acts"><button class="btn fill" data-act="mark" data-id="d">Geldi</button><button class="btn" data-act="mark" data-id="a">Gelmedi</button>'+(l.st!=='p'?'<button class="btn" data-act="mark" data-id="p">Planlıya al</button>':'')+'</div><div class="f"><span>Başka güne / saate kaydır</span></div><div class="acts" style="margin-top:6px"><input id="md" type="date" value="'+l.date+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"><input id="mt" type="time" value="'+l.time+'" style="font-size:20px;background:none;border:0;border-bottom:1px solid var(--ink)"></div><div class="msg" id="msg"></div><div class="acts"><button class="btn fill" data-act="move">Kaydır</button><button class="btn" data-act="calone">Takvime ekle</button><button class="btn" data-act="dell">Dersi sil</button><button class="btn" data-act="close">Kapat</button></div>');
 }
 function addLesson(date,time){sheet('<h3>Ders ekle</h3><label class="f"><span>Tarih</span><input id="ad" type="date" value="'+(date||fd(new Date()))+'"></label><label class="f"><span>Saat</span><input id="at" type="time" value="'+(time||'19:00')+'"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="savel">Ekle</button></div>')}
 function editProf(){var p=prof();sheet('<h3>Profil</h3><label class="f"><span>Ad</span><input id="en" value="'+esc(p.name)+'" autocomplete="off"></label><label class="f"><span>Branş</span><input id="eb" value="'+esc(p.br||'')+'" placeholder="Örn. Dövüş" autocomplete="off"></label><div class="msg" id="msg"></div><div class="acts"><button class="btn fill" data-act="saveprofedit">Kaydet</button><button class="btn" data-act="delprof">Profili sil</button><button class="btn" data-act="close">Kapat</button></div>')}
@@ -290,7 +290,7 @@ function card(st,note,tname){
 }
 function shareSheet(){
   var st=stu(),p=prof();
-  sheet('<h3>Plan kartı</h3><img class="prev" id="prev" alt="Plan kartı"><label class="f"><span>Kartın üstüne not (isteğe bağlı)</span><textarea id="note" placeholder="Örn: Öğrencimizin 25 Aralık dersi ertelenmiştir.">'+esc(shareNote)+'</textarea></label><div class="msg" id="msg">Resmi basılı tutarak da kaydedebilirsin.</div><div class="acts"><button class="btn" data-act="close">Kapat</button><button class="btn fill" data-act="doshare">Paylaş</button></div>');
+  sheet('<h3>Plan kartı</h3><img class="prev" id="prev" alt="Plan kartı"><label class="f"><span>Kartın üstüne not (isteğe bağlı)</span><textarea id="note" placeholder="Örn: Öğrencimizin 25 Aralık dersi ertelenmiştir.">'+esc(shareNote)+'</textarea></label><div class="msg" id="msg">Resmi basılı tutarak da kaydedebilirsin.</div><div class="acts"><button class="btn" data-act="close">Kapat</button>'+(isO(p)?'':'<button class="btn" data-act="sendlink">Bağlantı</button>')+'<button class="btn fill" data-act="doshare">Paylaş</button></div>');
   var t;function draw(){var c=card(st,$('note').value.trim(),isO(p)?'':p.name);$('prev').src=c.toDataURL('image/png')}
   var go=function(){try{draw()}catch(e){msg('Kart çizilemedi')}};
   try{document.fonts.load('300 84px "Cormorant Garamond"','ğüşİıöçĞÜŞÖÇ').then(go,go)}catch(e){go()}
@@ -307,6 +307,33 @@ function doShare(){
     msg('Paylaşma menüsü bu cihazda açılmadı. Resmi basılı tutup kaydet.');
   },'image/png');
 }
+
+/* yedek, bağlantı, takvim, özet */
+function b64e(o){return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(decodeURIComponent(escape(atob(t))))}
+function sendFile(name,type,text,done){
+  var f;try{f=new File([text],name,{type:type})}catch(e){f=null}
+  try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){if(done)done()},function(){});return}}catch(e){}
+  var u=URL.createObjectURL(new Blob([text],{type:type})),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(u)},1500);if(done)done()}
+function backupSheet(){sheet('<h3>Yedek</h3><div class="msg" style="min-height:0">Veriler bu telefonda durur. Telefon değişirse ya da tarayıcı temizlenirse kaybolmasın diye yedek al.</div><div class="acts"><button class="btn fill" data-act="bkout">Yedek al</button><label class="btn" style="cursor:pointer">Yedeği yükle<input type="file" id="bk" accept=".json,application/json" style="display:none"></label></div><div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Kapat</button></div>');
+  $('bk').addEventListener('change',function(){var fl=this.files&&this.files[0];if(!fl)return;var r=new FileReader();r.onload=function(){try{var o=JSON.parse(r.result);if(!o||o.app!=='zenseans'||!o.S||!o.S.profiles||!o.S.profiles.length)throw 0;ui.bk=o.S;sheet('<h3>Yedek yüklensin mi?</h3><div class="msg">Yedekte '+o.S.profiles.length+' profil var. Bu telefondaki mevcut veriler silinip yedekteki veriler yüklenecek.</div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="bkin">Evet, yükle</button></div>')}catch(e){msg('Bu dosya bir ZenSeans yedeği değil')}};r.readAsText(fl)})}
+function planLink(st,p){var o={v:1,i:st.id,n:st.name,b:p.br||'',c:p.name,l:st.lessons.map(function(l){return[l.date,l.time,l.st]})};return location.href.replace(/[#?].*$/,'')+'#plan='+b64e(o)}
+function importSheet(o){ui.imp=o;var ex=S.profiles.filter(function(q){return isO(q)&&q.src===o.i})[0],lf=o.l.filter(function(x){return x[2]!=='d'}).length;
+  sheet('<h3>Ders planı geldi</h3><div class="msg" style="min-height:0;color:var(--ink);font-size:20px">'+esc(o.n)+'</div><div class="msg" style="margin-top:2px">'+(o.b?esc(o.b)+' · ':'')+'Hoca: '+esc(o.c)+'<br>'+o.l.length+' ders, kalan '+lf+'</div><div class="acts"><button class="btn" data-act="close">Vazgeç</button><button class="btn fill" data-act="doimp">'+(ex?'Planı güncelle':'Profilime ekle')+'</button></div>')}
+function readHash(){var m=/#plan=([A-Za-z0-9_\-]+)/.exec(location.hash);if(!m)return false;try{var o=b64d(m[1]);if(!o||!o.l||!o.n||!o.i)return false;o.l=o.l.filter(function(x){return x&&x[0]&&x[1]});importSheet(o);return true}catch(e){return false}}
+function icsT(d){return d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+'T'+p2(d.getHours())+p2(d.getMinutes())+'00'}
+function icsE(t){return String(t).replace(/([,;\\])/g,'\\$1')}
+function icsOf(p,st,list){var z=new Date(),stamp=z.getUTCFullYear()+p2(z.getUTCMonth()+1)+p2(z.getUTCDate())+'T'+p2(z.getUTCHours())+p2(z.getUTCMinutes())+'00Z',o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ZenSeans//TR','CALSCALE:GREGORIAN'];
+  list.forEach(function(l){var a=pd(l.date),t=l.time.split(':');a.setHours(+t[0],+t[1],0,0);var e=new Date(a.getTime()+DUR(p)*60000);
+    o.push('BEGIN:VEVENT','UID:'+l.id+'@zenseans','DTSTAMP:'+stamp,'DTSTART:'+icsT(a),'DTEND:'+icsT(e),'SUMMARY:'+icsE(isO(p)?(p.br?p.br+' dersi':'Ders'):st.name+(p.br?' · '+p.br:'')+' dersi'),'BEGIN:VALARM','TRIGGER:-PT60M','ACTION:DISPLAY','DESCRIPTION:Ders 1 saat sonra','END:VALARM','END:VEVENT')});
+  o.push('END:VCALENDAR');return o.join('\r\n')}
+function addCal(list){var p=prof(),st=stu();if(!list.length){msg('Takvime eklenecek ders yok');return}sendFile('ders-takvimi.ics','text/calendar',icsOf(p,st,list))}
+function monthStat(st,y,m){var pre=y+'-'+p2(m+1)+'-',r={d:0,a:0,p:0};st.lessons.forEach(function(l){if(l.date.indexOf(pre)===0)r[l.st]++});return r}
+function sumText(p){var y=ui.sm.y,m=ui.sm.m,t=(isO(p)?(p.br||'Ders'):p.name)+' · '+MON[m]+' '+y+' özeti\n';p.students.forEach(function(s){var r=monthStat(s,y,m);t+=(isO(p)?'':s.name+': ')+r.d+' geldi, '+r.a+' gelmedi, '+r.p+' planlı\n'});return t.trim()}
+function sumSheet(){var p=prof();if(!ui.sm){var n=new Date();ui.sm={y:n.getFullYear(),m:n.getMonth()}}var y=ui.sm.y,m=ui.sm.m,rows='',D=0,A=0,P=0;
+  p.students.forEach(function(s){var r=monthStat(s,y,m);D+=r.d;A+=r.a;P+=r.p;rows+='<div class="row" style="cursor:default"><span class="n">'+(isO(p)?'Derslerim':esc(s.name))+'</span><span class="s" style="display:inline">'+r.d+' geldi · '+r.a+' gelmedi · '+r.p+' planlı</span></div>'});
+  sheet('<h3>Aylık özet</h3><div class="calhead" style="margin-top:6px"><button data-act="smp" aria-label="Önceki ay">‹</button><span>'+MON[m]+' '+y+'</span><button data-act="smn" aria-label="Sonraki ay">›</button></div><div class="list" style="margin-top:6px">'+(rows||'<div class="msg">Henüz öğrenci yok.</div>')+'</div>'+(p.students.length>1?'<div class="msg" style="color:var(--ink)">Toplam: '+D+' geldi · '+A+' gelmedi · '+P+' planlı</div>':'')+'<div class="msg" id="msg"></div><div class="acts"><button class="btn" data-act="close">Kapat</button><button class="btn fill" data-act="sumshare">Özeti gönder</button></div>')}
+function sendText(t){try{if(navigator.share){navigator.share({text:t}).catch(function(){});return}}catch(e){}try{navigator.clipboard.writeText(t).then(function(){msg('Özet kopyalandı')},function(){msg('Kopyalanamadı')})}catch(e){msg('Kopyalanamadı')}}
 
 /* tıklamalar */
 document.addEventListener('click',function(e){
@@ -363,13 +390,28 @@ document.addEventListener('click',function(e){
   if(a==='slotstu'){var d3=$('sld').value,t3=$('slt').value;if(!d3||!t3){msg('Tarih ve saati seç');return}var c3=clash(p,d3,t3,null);if(c3){msg(clashMsg({date:d3,time:t3,c:c3}));return}var s3=p.students.filter(function(x){return x.id===id})[0];s3.lessons.push({id:uid(),date:d3,time:t3,st:'p'});sortL(s3);save();close();render();return}
   if(a==='dur'){durSheet();return}
   if(a==='setdur'){var nd2=+id,bad=durClash(p,nd2);if(bad){msg('Çakışma: bu süreyle '+bad+' dersleri çakışır.');return}p.dur=nd2;save();close();render();return}
+  if(a==='backup'){backupSheet();return}
+  if(a==='bkout'){var d0=new Date();sendFile('zenseans-yedek-'+fd(d0)+'.json','application/json',JSON.stringify({app:'zenseans',v:1,t:d0.getTime(),S:S}),function(){msg('Yedek hazır')});return}
+  if(a==='bkin'){if(ui.bk){S=ui.bk;S.active=null;ui.view='profiles';ui.bk=null;save();close();render()}return}
+  if(a==='doimp'){var o=ui.imp;if(!o)return;var ls=o.l.map(function(x){return{id:uid(),date:x[0],time:x[1],st:(x[2]==='d'||x[2]==='a')?x[2]:'p'}}),ex=S.profiles.filter(function(q){return isO(q)&&q.src===o.i})[0];
+    if(ex){ex.students[0].lessons=ls;sortL(ex.students[0]);ex.name=o.n;ex.br=o.b;ex.coach=o.c;S.active=ex.id}
+    else{var q2={id:uid(),name:o.n,br:o.b,role:'o',src:o.i,coach:o.c,students:[{id:uid(),name:o.n,lessons:ls}]};sortL(q2.students[0]);S.profiles.push(q2);S.active=q2.id}
+    ui.imp=null;ui.view='home';ui.my=null;try{history.replaceState(null,'',location.href.replace(/#.*$/,''))}catch(e){}save();close();render();return}
+  if(a==='sendlink'){var lk=planLink(st,p),tx=st.name+' için ders planın. Bağlantıyı açıp ZenSeans\'ta "Öğrenciyim" diyerek planı kendi telefonuna ekleyebilirsin.';try{if(navigator.share){navigator.share({title:'Ders planı',text:tx,url:lk}).catch(function(){});return}}catch(e){}try{navigator.clipboard.writeText(tx+' '+lk).then(function(){msg('Bağlantı kopyalandı, WhatsApp\'a yapıştırabilirsin')},function(){msg('Kopyalanamadı')})}catch(e){msg('Kopyalanamadı')}return}
+  if(a==='calone'){var l1=findL(st,ui.lid);if(l1)addCal([l1]);return}
+  if(a==='calall'){var tk2=fd(new Date());addCal(st.lessons.filter(function(x){return x.st==='p'&&x.date>=tk2}));return}
+  if(a==='summary'){sumSheet();return}
+  if(a==='smp'||a==='smn'){ui.sm.m+=(a==='smn'?1:-1);if(ui.sm.m<0){ui.sm.m=11;ui.sm.y--}if(ui.sm.m>11){ui.sm.m=0;ui.sm.y++}sumSheet();return}
+  if(a==='sumshare'){sendText(sumText(p));return}
   if(a==='share'){shareSheet();return}
   if(a==='doshare'){doShare();return}
 });
 
 $('panel').addEventListener('input',checkNew);$('panel').addEventListener('change',checkNew);
 load();
+if(readHash()){ui.view='profiles'}
 render();
+window.addEventListener('hashchange',function(){if(ui.view!=='landing')readHash()});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
